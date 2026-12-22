@@ -7,11 +7,12 @@ document.addEventListener("DOMContentLoaded", () => {
   // Function to fetch activities from API
   async function fetchActivities() {
     try {
-      const response = await fetch("/activities");
+      const response = await fetch("/activities", { cache: "no-store" });
       const activities = await response.json();
 
       // Clear loading message
       activitiesList.innerHTML = "";
+      const selectedActivity = activitySelect.value;
       activitySelect.replaceChildren(new Option("-- Select an activity --", ""));
 
       // Populate activities list
@@ -49,7 +50,26 @@ document.addEventListener("DOMContentLoaded", () => {
         participantsList.className = "participants-list";
         details.participants.forEach((email) => {
           const participant = document.createElement("li");
-          participant.textContent = email;
+          const participantEmail = document.createElement("span");
+          participantEmail.className = "participant-email";
+          participantEmail.textContent = email;
+          participant.appendChild(participantEmail);
+
+          const removeButton = document.createElement("button");
+          removeButton.type = "button";
+          removeButton.className = "participant-remove";
+          removeButton.setAttribute("aria-label", `Unregister ${email} from ${name}`);
+
+          const removeIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          removeIcon.setAttribute("viewBox", "0 0 24 24");
+          removeIcon.setAttribute("aria-hidden", "true");
+          const removePath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          removePath.setAttribute("d", "M4 7h16M10 11v6M14 11v6M5 7l1 14h12l1-14M9 7V4h6v3M3 7h18");
+          removeIcon.appendChild(removePath);
+          removeButton.appendChild(removeIcon);
+          removeButton.addEventListener("click", () => unregisterParticipant(name, email));
+
+          participant.appendChild(removeButton);
           participantsList.appendChild(participant);
         });
         activityCard.appendChild(participantsList);
@@ -62,9 +82,40 @@ document.addEventListener("DOMContentLoaded", () => {
         option.textContent = name;
         activitySelect.appendChild(option);
       });
+
+      if (activities[selectedActivity]) {
+        activitySelect.value = selectedActivity;
+      }
     } catch (error) {
       activitiesList.innerHTML = "<p>Failed to load activities. Please try again later.</p>";
       console.error("Error fetching activities:", error);
+    }
+  }
+
+  async function unregisterParticipant(activity, email) {
+    try {
+      const response = await fetch(
+        `/activities/${encodeURIComponent(activity)}/signup?email=${encodeURIComponent(email)}`,
+        { method: "DELETE" }
+      );
+      const result = await response.json();
+
+      messageDiv.textContent = response.ok ? result.message : result.detail || "An error occurred";
+      messageDiv.className = response.ok ? "success" : "error";
+      messageDiv.classList.remove("hidden");
+
+      if (response.ok) {
+        await fetchActivities();
+      }
+
+      setTimeout(() => {
+        messageDiv.classList.add("hidden");
+      }, 5000);
+    } catch (error) {
+      messageDiv.textContent = "Failed to unregister. Please try again.";
+      messageDiv.className = "error";
+      messageDiv.classList.remove("hidden");
+      console.error("Error unregistering participant:", error);
     }
   }
 

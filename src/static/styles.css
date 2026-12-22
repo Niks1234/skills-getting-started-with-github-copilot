@@ -131,17 +131,51 @@ section h3 {
 }
 
 .participants-list {
-  margin: 6px 0 0 20px;
+  margin: 6px 0 0;
+  list-style: none;
   color: var(--muted);
 }
 
 .participants-list li {
-  padding: 2px 0 2px 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+}
+
+.participant-email {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.participants-list li::marker {
-  color: var(--cyan);
+.participants-list .participant-remove {
+  display: grid;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border-color: #754358;
+  background: #291a2b;
+  box-shadow: none;
+  color: #ff9aaf;
+}
+
+.participants-list .participant-remove:hover {
+  border-color: #ff819e;
+  background: #482037;
+  box-shadow: 0 0 14px rgba(255, 129, 158, 0.2);
+}
+
+.participant-remove svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
 }
 
 .form-group {
